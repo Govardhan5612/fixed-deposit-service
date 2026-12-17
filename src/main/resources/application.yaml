@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: fixed-deposit-service
+server:
+  port: 5612
