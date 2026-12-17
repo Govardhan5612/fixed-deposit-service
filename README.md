@@ -1,5 +1,6 @@
 # Fixed Deposit Service
 
+Spring Boot service for fixed deposit creation with idempotency, safe retries, timeout recovery and fault tolerance.
 
 ## Technology Stack
 
