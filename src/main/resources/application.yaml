@@ -3,3 +3,8 @@ spring:
     name: fixed-deposit-service
 server:
   port: 5612
+
+fake-bank:
+  base-url: http://localhost:${server.port}
+  connect-timeout: 2000
+  read-timeout: 2000
