@@ -42,16 +42,6 @@ Base URL: `http://localhost:5612`
 3. Open another terminal using Git Bash, Linux or macOS.
 4. Execute the following cURL commands.
 
-No Postman installation is required.
-
-Set the following variables in the terminal before executing
-the cURL commands:
-
-```bash
-BASE_URL=http://localhost:5612
-CLIENT_ID=unisure
-RUN_ID=$(date +%s)
-```
 
 Use a new idempotency key for every new FD request.
 Use the same idempotency key when retrying an existing request.
@@ -61,10 +51,10 @@ Use the same idempotency key when retrying an existing request.
 ### Scenario 1: Successful FD Creation
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: success-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -81,10 +71,10 @@ and masked source account.
 Repeat the successful request using the same idempotency key.
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: success-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -99,10 +89,10 @@ FD account number. No duplicate FD is created.
 ### Scenario 3: Insufficient Funds
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: insufficient-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440001" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -120,10 +110,10 @@ result is returned.
 ### Scenario 4: Bank Timeout
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: timeout-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440002" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -141,10 +131,10 @@ The bank records the transaction before delaying its response.
 Retry scenario 4 using the same idempotency key.
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: timeout-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440002" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -159,10 +149,10 @@ reference. No duplicate Fixed Deposit is created.
 ### Scenario 6: Bank Unavailable
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: unavailable-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440003" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -175,34 +165,33 @@ Expected: HTTP 503, BANK_UNAVAILABLE and SOFT rejection.
 
 ### Scenario 7: Circuit Breaker
 
-Restart the application before executing this scenario to
-ensure the circuit breaker starts in the CLOSED state.
+Restart the application before executing this scenario to ensure the circuit breaker starts in the CLOSED state.
+Execute the following request five times consecutively.
 
 Execute five failing requests:
 
 ```bash
-for i in {1..5}
-do
-    curl -i --location "$BASE_URL/v1/deposits" \
-    --header "Content-Type: application/json" \
-    --header "X-Client-Id: $CLIENT_ID" \
-    --header "Idempotency-Key: cb-$RUN_ID-$i" \
+
+curl -i --location "http://localhost:5612/v1/deposits" \
+--header "Content-Type: application/json" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440004" \
     --data '{
         "customerRef": "CUST-1001",
         "sourceAccount": "501234567890",
         "amount": 500,
         "tenureMonths": 12
     }'
-done
+
 ```
 
 Immediately execute a normally successful request:
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: cb-blocked-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440005" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -220,10 +209,10 @@ scenarios to reset the circuit breaker state.
 ### Scenario 8: Invalid Input
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: validation-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440006" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -238,9 +227,9 @@ and a tenureMonths field error.
 ### Scenario 9: Missing Idempotency Key
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
+--header "X-Client-Id: unisure" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -255,7 +244,7 @@ Expected: HTTP 400 with a validation error.
 
 ```bash
 curl -i --location \
-"$BASE_URL/v1/transaction/FD000000000000000000"
+"http://localhost:5612/v1/transaction/FD2f6e54baac8d3f3492"
 ```
 
 Expected: HTTP 404, NOT_FOUND.
@@ -263,10 +252,10 @@ Expected: HTTP 404, NOT_FOUND.
 ### Scenario 11: Secure Logging
 
 ```bash
-curl -i --location "$BASE_URL/v1/deposits" \
+curl -i --location "http://localhost:5612/v1/deposits" \
 --header "Content-Type: application/json" \
---header "X-Client-Id: $CLIENT_ID" \
---header "Idempotency-Key: logging-$RUN_ID" \
+--header "X-Client-Id: unisure" \
+--header "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440007" \
 --data '{
     "customerRef": "CUST-1001",
     "sourceAccount": "501234567890",
@@ -298,7 +287,7 @@ from a successful FD creation request since the last restart.
 
 ```bash
 curl -i --location \
-"$BASE_URL/v1/transaction/<transactionRef>"
+"http://localhost:5612/v1/transaction/<transactionRef>"
 ```
 
 Expected: HTTP 200 with existing transaction details.
@@ -311,7 +300,7 @@ bank creation and transaction status retrieval.
 ### Create Fake Bank Transaction
 
 ```bash
-curl -i --location "$BASE_URL/fake-bank/fd" \
+curl -i --location "http://localhost:5612/fake-bank/fd" \
 --header "Content-Type: application/json" \
 --data '{
     "transactionRef": "FD000000000000000001",
@@ -326,7 +315,7 @@ curl -i --location "$BASE_URL/fake-bank/fd" \
 
 ```bash
 curl -i --location \
-"$BASE_URL/fake-bank/transactions/FD000000000000000001"
+"http://localhost:5612/fake-bank/transactions/FD000000000000000001"
 ```
 
 ## Bank Configuration
