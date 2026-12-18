@@ -21,7 +21,7 @@ public class FakeBankExceptionHandler {
 
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
-        return ResponseEntity.status(status).body(Map.of("reason", fakeBankException.getCode()));
+        return ResponseEntity.status(status).body(Map.of("code", fakeBankException.getCode()));
     }
 
 }

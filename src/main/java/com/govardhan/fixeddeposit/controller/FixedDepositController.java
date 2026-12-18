@@ -1,8 +1,10 @@
 package com.govardhan.fixeddeposit.controller;
 
+import com.govardhan.fixeddeposit.constants.FixedDepositConstants;
 import com.govardhan.fixeddeposit.dto.FdRequest;
 import com.govardhan.fixeddeposit.dto.FdResponse;
 import com.govardhan.fixeddeposit.service.FixedDepositService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,10 +17,14 @@ public class FixedDepositController {
     }
 
     @PostMapping("v1/deposits")
-    public ResponseEntity<FdResponse> createFd(@RequestHeader("X-Client-Id")String clientId,
-                                               @RequestHeader("Idempotency-Key")String idempotencyKey,
+    public ResponseEntity<FdResponse> createFd(@RequestHeader(value = "X-Client-Id", required = false)String clientId,
+                                               @RequestHeader(value = "Idempotency-Key", required = false)String idempotencyKey,
                                                @RequestBody FdRequest request){
         FdResponse response = fixedDepositService.createFd(clientId,idempotencyKey,request);
+
+        if (FixedDepositConstants.PENDING.equals(response.status)){
+            return ResponseEntity.accepted().body(response);
+        }
         return ResponseEntity.ok(response);
 
     }

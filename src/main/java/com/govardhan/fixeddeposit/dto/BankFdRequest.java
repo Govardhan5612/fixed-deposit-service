@@ -1,11 +1,13 @@
 package com.govardhan.fixeddeposit.dto;
 
+import java.math.BigDecimal;
+
 public class BankFdRequest {
 
     public String transactionRef;
     public String customerRef;
     public String sourceAccount;
-    public long amount;
-    public int tenureMonths;
+    public BigDecimal amount;
+    public BigDecimal tenureMonths;
 
 }

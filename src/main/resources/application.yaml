@@ -8,3 +8,10 @@ fake-bank:
   base-url: http://localhost:${server.port}
   connect-timeout: 2000
   read-timeout: 2000
+
+fixed-deposit:
+  minimum-amount: 10
+
+circuit-breaker:
+  failure-threshold: 5
+  wait-duration-seconds: 30
