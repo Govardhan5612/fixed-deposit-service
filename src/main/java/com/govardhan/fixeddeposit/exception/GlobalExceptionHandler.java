@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
         String durationMs = startTime == null ? "N/A" : String.valueOf(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime));
 
         String transactionRef = errorResponse.transactionRef;
-        if (transactionRef == null) {
+        if (transactionRef == null || !transactionRef.matches("FD[0-9a-fA-F]{18}")) {
             transactionRef = "N/A";
         }
 

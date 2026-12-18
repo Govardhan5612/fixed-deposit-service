@@ -54,7 +54,7 @@ public class FixedDepositController {
         long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - statTime);
         String transactionRef = response.transactionRef;
 
-        if (transactionRef == null){
+        if (transactionRef == null || !transactionRef.matches("FD[0-9a-fA-F]{18}")){
             transactionRef = "NA";
         }
         log.info("FD request transactionRef={} outcome={} durationMs={}", transactionRef, response.status, duration);
