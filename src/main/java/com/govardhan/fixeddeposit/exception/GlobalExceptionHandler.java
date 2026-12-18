@@ -5,6 +5,8 @@ import com.govardhan.fixeddeposit.controller.FixedDepositController;
 import com.govardhan.fixeddeposit.dto.ErrorResponse;
 import com.govardhan.fixeddeposit.dto.FieldErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,9 +14,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @RestControllerAdvice(assignableTypes = FixedDepositController.class)
 public class GlobalExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(FdException.class)
     public ResponseEntity<ErrorResponse> handleFdException(FdException fdException, HttpServletRequest request){
@@ -25,9 +29,15 @@ public class GlobalExceptionHandler {
         errorResponse.rejectType = fdException.getRejectType();
         errorResponse.errors = fdException.getErrors();
         errorResponse.transactionRef = fdException.getTransactionRef();
+        Long startTime = (Long) request.getAttribute("startTime");
+        String durationMs = startTime == null ? "N/A" : String.valueOf(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime));
 
-        request.setAttribute("transactionRef",errorResponse.transactionRef);
-        request.setAttribute("outCome",errorResponse.reasonCode);
+        String transactionRef = errorResponse.transactionRef;
+        if (transactionRef == null) {
+            transactionRef = "N/A";
+        }
+
+        log.warn("FD request transactionRef={} outcome={} durationMs={}", transactionRef, errorResponse.reasonCode, durationMs);
 
         return ResponseEntity.status(fdException.getStatus()).body(errorResponse);
     }
